@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a72d1e">
+  <title>咚咚！中國鼓</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #522b1f;
+      background: #f7e9ce;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --red: #a72d1e;
+      --deep-red: #742015;
+      --gold: #e6b955;
+      --cream: #fff5df;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 251, 231, .82), transparent 58%),
+        repeating-linear-gradient(45deg, rgba(125, 73, 35, .025) 0 1px, transparent 1px 5px),
+        #f7e9ce;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(100% - 32px, 900px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--red);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .3em;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--deep-red);
+      font-family: "Noto Serif TC", "Songti TC", serif;
+      font-size: clamp(2rem, 7vw, 3.35rem);
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-shadow: 0 2px 0 #fff8e9;
+    }
+
+    .subtitle {
+      margin: 8px 0 22px;
+      color: #8c644b;
+      font-size: .95rem;
+      letter-spacing: .08em;
+    }
+
+    .game-card {
+      position: relative;
+      width: min(100%, 680px);
+      padding: clamp(18px, 4vw, 30px);
+      border: 1px solid rgba(164, 111, 56, .28);
+      border-radius: 28px;
+      background: rgba(255, 249, 232, .88);
+      box-shadow: 0 18px 45px rgba(106, 57, 28, .13), inset 0 1px #fff;
+      text-align: center;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .stat {
+      padding: 10px 12px 12px;
+      border: 1px solid #ead8b8;
+      border-radius: 15px;
+      background: #fffaf0;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 2px;
+      color: #9a765c;
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    .stat-value {
+      color: var(--deep-red);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.8rem;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .stat-value small { font-size: .95rem; }
+
+    .stage {
+      position: relative;
+      display: grid;
+      min-height: clamp(315px, 76vw, 440px);
+      place-items: center;
+      margin: 2px auto 0;
+      isolation: isolate;
+    }
+
+    .stage::before {
+      position: absolute;
+      z-index: -1;
+      width: min(100%, 430px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(227, 185, 102, .21), rgba(227, 185, 102, 0) 69%);
+      content: "";
+    }
+
+    .drum-button {
+      position: relative;
+      width: clamp(250px, 66vw, 370px);
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      outline: none;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .drum-button:focus-visible {
+      outline: 4px solid #4f9b72;
+      outline-offset: 7px;
+    }
+
+    .drum {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border: 10px solid #842316;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 48% 42%, #d25336 0 2%, transparent 2.5%),
+        radial-gradient(circle, #f8d98c 0 5%, #be482c 5.4% 6.6%, transparent 7%),
+        repeating-radial-gradient(circle, transparent 0 40px, rgba(255, 225, 160, .32) 41px 43px, transparent 44px 55px),
+        radial-gradient(circle at 38% 30%, #fff0bf, #edca7d 54%, #d49b4e 100%);
+      box-shadow:
+        0 12px 0 #5f1b14,
+        0 20px 25px rgba(74, 34, 20, .28),
+        inset 0 0 0 7px #d89c42,
+        inset 0 0 0 11px #fff0bf,
+        inset 0 -12px 24px rgba(119, 65, 26, .18);
+      transition: filter .12s, transform .12s;
+    }
+
+    .drum::before,
+    .drum::after {
+      position: absolute;
+      inset: 15px;
+      border: 2px solid rgba(131, 55, 33, .3);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .drum::after {
+      inset: 27px;
+      border-color: rgba(255, 250, 220, .45);
+    }
+
+    .drum-button:active .drum { transform: scale(.985); }
+    .drum-button.hit .drum { filter: brightness(1.13) saturate(1.12); }
+
+    .drum-mark {
+      color: rgba(147, 56, 32, .82);
+      font-family: "Noto Serif TC", "Songti TC", serif;
+      font-size: clamp(3.8rem, 13vw, 5.4rem);
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(255, 240, 190, .7);
+      user-select: none;
+    }
+
+    .sticks {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .stick {
+      position: absolute;
+      top: 5%;
+      left: 50%;
+      width: clamp(12px, 3.6vw, 17px);
+      height: clamp(145px, 38vw, 205px);
+      border: 2px solid #8a4928;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a35b32, #f0c47b 34%, #d9914b 75%, #814127);
+      box-shadow: 3px 6px 9px rgba(72, 39, 19, .28), inset 1px 0 2px rgba(255, 248, 218, .8);
+      transform-origin: 50% 12%;
+    }
+
+    .stick-one { transform: translateX(-50%) rotate(-34deg); }
+    .stick-two { transform: translateX(-50%) rotate(34deg); }
+
+    .hit .stick-one { animation: strike-left .22s ease-out; }
+    .hit .stick-two { animation: strike-right .22s ease-out; }
+
+    @keyframes strike-left {
+      45% { transform: translateX(-50%) rotate(-7deg); }
+      100% { transform: translateX(-50%) rotate(-34deg); }
+    }
+
+    @keyframes strike-right {
+      45% { transform: translateX(-50%) rotate(7deg); }
+      100% { transform: translateX(-50%) rotate(34deg); }
+    }
+
+    .hit-score {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 34%;
+      color: #a52e20;
+      font-size: 1.8rem;
+      font-weight: 900;
+      pointer-events: none;
+      text-shadow: 0 1px #fff4d8;
+      animation: score-pop .75s ease-out forwards;
+    }
+
+    @keyframes score-pop {
+      from { opacity: 1; transform: translate(-50%, 0) scale(.8); }
+      to { opacity: 0; transform: translate(-50%, -50px) scale(1.2); }
+    }
+
+    .action-row {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      min-height: 54px;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: -3px;
+    }
+
+    .start-button {
+      min-width: 172px;
+      padding: 14px 28px;
+      border: 0;
+      border-radius: 999px;
+      color: #fff8e7;
+      background: linear-gradient(180deg, #bd4930, #942718);
+      box-shadow: 0 5px 0 #6c1b13, 0 8px 15px rgba(132, 38, 22, .22);
+      cursor: pointer;
+      font-weight: 800;
+      letter-spacing: .12em;
+      transition: transform .12s, box-shadow .12s, filter .12s;
+    }
+
+    .start-button:hover { filter: brightness(1.07); }
+    .start-button:active { transform: translateY(3px); box-shadow: 0 2px 0 #6c1b13; }
+    .start-button:focus-visible { outline: 3px solid #4f9b72; outline-offset: 4px; }
+
+    .hint {
+      min-height: 25px;
+      margin: 10px 0 0;
+      color: #8c644b;
+      font-size: .9rem;
+    }
+
+    .hint strong { color: var(--red); }
+
+    .instructions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin: 20px 0 0;
+      color: #8c644b;
+      font-size: .82rem;
+    }
+
+    .instructions span::before {
+      margin-right: 7px;
+      color: #bc5736;
+      content: "✦";
+    }
+
+    .footer {
+      margin-top: auto;
+      padding-top: 20px;
+      color: #ad8d70;
+      font-size: .73rem;
+      letter-spacing: .12em;
+    }
+
+    @media (max-width: 480px) {
+      .page { padding-top: 20px; }
+      .subtitle { margin-bottom: 16px; }
+      .game-card { border-radius: 22px; }
+      .stage { min-height: 320px; }
+      .instructions { gap: 7px 14px; font-size: .76rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <p class="eyebrow">新春納福・歡樂挑戰</p>
+    <h1>咚咚！中國鼓</h1>
+    <p class="subtitle">鼓聲一響，好運登場！</p>
+
+    <section class="game-card" aria-label="中國鼓遊戲">
+      <div class="scoreboard" aria-live="polite">
+        <div class="stat">
+          <span class="stat-label">剩餘時間</span>
+          <span class="stat-value"><span id="time">30</span><small> 秒</small></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">目前分數</span>
+          <span class="stat-value" id="score">0</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <button class="drum-button" id="drumButton" type="button" aria-label="敲擊中國鼓" disabled>
+          <span class="drum" aria-hidden="true"><span class="drum-mark">鼓</span></span>
+          <span class="sticks" aria-hidden="true">
+            <span class="stick stick-one"></span>
+            <span class="stick stick-two"></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="action-row">
+        <button class="start-button" id="startButton" type="button">開始挑戰</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite">按下開始，30 秒內盡情敲鼓！</p>
+      <div class="instructions" aria-label="遊戲說明">
+        <span>觸碰鼓面即可敲擊</span>
+        <span>敲中鼓心可得 15 分</span>
+        <span>每次敲擊至少 10 分</span>
+      </div>
+    </section>
+    <p class="footer">祝你新年快樂・萬事如意</p>
+  </main>
+
+  <script>
+    (() => {
+      const duration = 30;
+      const drumButton = document.querySelector("#drumButton");
+      const startButton = document.querySelector("#startButton");
+      const timeDisplay = document.querySelector("#time");
+      const scoreDisplay = document.querySelector("#score");
+      const hint = document.querySelector("#hint");
+
+      let score = 0;
+      let endTime = 0;
+      let timerId = 0;
+      let audioContext;
+      let noiseBuffer;
+      let playing = false;
+
+      function prepareAudio() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioContext) {
+          audioContext = new AudioContext();
+          noiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.18, audioContext.sampleRate);
+          const channel = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < channel.length; i++) {
+            channel[i] = (Math.random() * 2 - 1) * (1 - i / channel.length);
+          }
+        }
+        if (audioContext.state === "suspended") audioContext.resume();
+      }
+
+      function playDrumSound() {
+        if (!audioContext || !noiseBuffer) return;
+        const now = audioContext.currentTime;
+        const body = audioContext.createOscillator();
+        const bodyGain = audioContext.createGain();
+        body.type = "sine";
+        body.frequency.setValueAtTime(145, now);
+        body.frequency.exponentialRampToValueAtTime(55, now + 0.16);
+        bodyGain.gain.setValueAtTime(0.65, now);
+        bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        body.connect(bodyGain);
+        bodyGain.connect(audioContext.destination);
+        body.start(now);
+        body.stop(now + 0.25);
+
+        const snap = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const snapGain = audioContext.createGain();
+        snap.buffer = noiseBuffer;
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1100, now);
+        filter.frequency.exponentialRampToValueAtTime(180, now + 0.12);
+        snapGain.gain.setValueAtTime(0.36, now);
+        snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        snap.connect(filter);
+        filter.connect(snapGain);
+        snapGain.connect(audioContext.destination);
+        snap.start(now);
+        snap.stop(now + 0.19);
+      }
+
+      function finishGame() {
+        playing = false;
+        window.clearInterval(timerId);
+        timeDisplay.textContent = "0";
+        drumButton.disabled = true;
+        startButton.textContent = "再玩一次";
+        startButton.disabled = false;
+        hint.innerHTML = `時間到！你的分數是 <strong>${score}</strong> 分，真棒！`;
+      }
+
+      function updateTimer() {
+        const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+        timeDisplay.textContent = String(remaining);
+        if (remaining === 0) finishGame();
+      }
+
+      function startGame() {
+        window.clearInterval(timerId);
+        score = 0;
+        scoreDisplay.textContent = "0";
+        timeDisplay.textContent = String(duration);
+        endTime = Date.now() + duration * 1000;
+        playing = true;
+        drumButton.disabled = false;
+        startButton.textContent = "遊戲進行中";
+        startButton.disabled = true;
+        hint.textContent = "快敲鼓！敲中鼓心可得 15 分";
+        prepareAudio();
+        timerId = window.setInterval(updateTimer, 100);
+      }
+
+      drumButton.addEventListener("pointerdown", (event) => {
+        if (!playing) return;
+        if (Date.now() >= endTime) {
+          finishGame();
+          return;
+        }
+        event.preventDefault();
+        const bounds = drumButton.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+        const distance = Math.sqrt(x * x + y * y) / 0.5;
+        const points = distance < 0.28 ? 15 : 10;
+        score += points;
+        scoreDisplay.textContent = String(score);
+        playDrumSound();
+
+        drumButton.classList.remove("hit");
+        void drumButton.offsetWidth;
+        drumButton.classList.add("hit");
+        window.setTimeout(() => drumButton.classList.remove("hit"), 240);
+
+        const pop = document.createElement("span");
+        pop.className = "hit-score";
+        pop.textContent = `+${points}`;
+        drumButton.append(pop);
+        window.setTimeout(() => pop.remove(), 760);
+      });
+
+      startButton.addEventListener("click", startGame);
+    })();
+  </script>
+</body>
+</html>
