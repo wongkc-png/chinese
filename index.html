@@ -308,6 +308,184 @@
       content: "✦";
     }
 
+    .level-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .level-button {
+      min-height: 44px;
+      border: 1px solid #dfc89d;
+      border-radius: 12px;
+      color: #8c644b;
+      background: #fffaf0;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .level-button.active {
+      border-color: #a72d1e;
+      color: #fff;
+      background: #a72d1e;
+    }
+
+    .level-panel { display: none; }
+    .level-panel.active { display: block; }
+
+    .phrase-builder {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      min-height: 210px;
+      align-items: stretch;
+    }
+
+    .phrase-frame {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 210px;
+      padding: 14px;
+      border: 3px solid;
+      border-radius: 22px;
+    }
+
+    .verb-frame {
+      border-color: #4f9b72;
+      background: #eef8ed;
+    }
+
+    .noun-frame {
+      border-color: #bd4930;
+      background: #fff0e8;
+    }
+
+    .frame-label {
+      display: block;
+      margin-bottom: 12px;
+      font-size: .82rem;
+      font-weight: 900;
+      letter-spacing: .12em;
+    }
+
+    .verb-frame .frame-label { color: #367655; }
+    .noun-frame .frame-label { color: #982e20; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .word-card {
+      min-height: 82px;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      color: #522b1f;
+      background: #fff;
+      box-shadow: 0 5px 12px rgba(106, 57, 28, .12);
+      cursor: pointer;
+      font-family: "Noto Serif TC", "Songti TC", serif;
+      font-size: clamp(1.8rem, 8vw, 2.5rem);
+      font-weight: 900;
+    }
+
+    .word-card.correct {
+      border-color: #e6b955;
+      background: #fff4bd;
+    }
+
+    .word-card.wrong {
+      animation: shake .28s ease-in-out;
+      border-color: #bd4930;
+      background: #ffe0d8;
+    }
+
+    @keyframes shake {
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .phrase-result {
+      min-height: 82px;
+      display: grid;
+      place-items: center;
+      color: #982e20;
+      font-family: "Noto Serif TC", "Songti TC", serif;
+      font-size: clamp(2.2rem, 10vw, 3.5rem);
+      font-weight: 900;
+    }
+
+    .speak-button {
+      margin-top: 14px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: #982e20;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .writing-layout {
+      text-align: center;
+    }
+
+    .writing-word {
+      margin: 4px 0 10px;
+      color: #742015;
+      font-family: "Noto Serif TC", "Songti TC", serif;
+      font-size: clamp(4.5rem, 18vw, 7rem);
+      line-height: 1;
+    }
+
+    .writing-canvas {
+      display: block;
+      width: min(100%, 420px);
+      height: 260px;
+      margin: 0 auto 12px;
+      border: 2px dashed #d39a52;
+      border-radius: 22px;
+      background:
+        linear-gradient(90deg, transparent 49.5%, rgba(180, 137, 82, .16) 50%, transparent 50.5%),
+        linear-gradient(transparent 49.5%, rgba(180, 137, 82, .16) 50%, transparent 50.5%),
+        #fffdf6;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .writing-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .small-button {
+      min-width: 120px;
+      padding: 11px 16px;
+      border: 2px solid #a72d1e;
+      border-radius: 999px;
+      color: #a72d1e;
+      background: #fffaf0;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .small-button.primary {
+      color: #fff;
+      background: #a72d1e;
+    }
+
+    @media (max-width: 480px) {
+      .phrase-builder { gap: 8px; }
+      .phrase-frame { min-height: 190px; padding: 8px; }
+      .word-card { min-height: 76px; }
+      .writing-canvas { height: 230px; }
+    }
+
     .footer {
       margin-top: auto;
       padding-top: 20px;
@@ -347,25 +525,65 @@
         </div>
       </div>
 
-      <div class="stage">
-        <button class="drum-button" id="drumButton" type="button" aria-label="敲擊中國鼓" disabled>
-          <span class="drum" aria-hidden="true"><span class="drum-mark">鼓</span></span>
-          <span class="sticks" aria-hidden="true">
-            <span class="stick stick-one"></span>
-            <span class="stick stick-two"></span>
-          </span>
-        </button>
-      </div>
+      <nav class="level-nav" aria-label="選擇關卡">
+        <button class="level-button active" type="button" data-level="1">第一關・敲鼓</button>
+        <button class="level-button" type="button" data-level="2">第二關・雙詞</button>
+        <button class="level-button" type="button" data-level="3">第三關・書寫</button>
+      </nav>
 
-      <div class="action-row">
-        <button class="start-button" id="startButton" type="button">開始挑戰</button>
-      </div>
-      <p class="hint" id="hint" aria-live="polite">按下開始，30 秒內盡情敲鼓！</p>
-      <div class="instructions" aria-label="遊戲說明">
-        <span>觸碰鼓面即可敲擊</span>
-        <span>敲中鼓心可得 15 分</span>
-        <span>每次敲擊至少 10 分</span>
-      </div>
+      <section class="level-panel active" id="level1">
+        <div class="stage">
+          <button class="drum-button" id="drumButton" type="button" aria-label="敲擊中國鼓" disabled>
+            <span class="drum" aria-hidden="true"><span class="drum-mark">鼓</span></span>
+            <span class="sticks" aria-hidden="true">
+              <span class="stick stick-one"></span>
+              <span class="stick stick-two"></span>
+            </span>
+          </button>
+        </div>
+        <div class="action-row">
+          <button class="start-button" id="startButton" type="button">開始挑戰</button>
+        </div>
+        <p class="hint" id="hint" aria-live="polite">按下開始，30 秒內盡情敲鼓！</p>
+        <div class="instructions" aria-label="遊戲說明">
+          <span>觸碰鼓面即可敲擊</span>
+          <span>敲中鼓心可得 15 分</span>
+          <span>每次敲擊至少 10 分</span>
+        </div>
+      </section>
+
+      <section class="level-panel" id="level2">
+        <div class="phrase-builder">
+          <div class="phrase-frame verb-frame">
+            <span class="frame-label">動詞框・綠色</span>
+            <div class="card-grid" id="verbCards">
+              <button class="word-card" type="button" data-word="貼">貼</button>
+              <button class="word-card" type="button" data-word="打">打</button>
+            </div>
+          </div>
+          <div class="phrase-frame noun-frame">
+            <span class="frame-label">名詞框・紅色</span>
+            <div class="card-grid" id="nounCards">
+              <button class="word-card" type="button" data-word="揮動">揮動</button>
+              <button class="word-card" type="button" data-word="鼓">鼓</button>
+            </div>
+          </div>
+        </div>
+        <div class="phrase-result" id="phraseResult" aria-live="polite"></div>
+        <button class="speak-button" id="speakButton" type="button" hidden>用粵音讀出「打鼓」</button>
+      </section>
+
+      <section class="level-panel" id="level3">
+        <div class="writing-layout">
+          <p class="subtitle">請在框內寫出「打」字的手字部：扌</p>
+          <div class="writing-word" aria-label="示範字 打">打</div>
+          <canvas class="writing-canvas" id="writingCanvas" width="420" height="260" aria-label="手字部書寫區"></canvas>
+          <div class="writing-actions">
+            <button class="small-button" id="clearWriting" type="button">清除重寫</button>
+            <button class="small-button primary" id="checkWriting" type="button">完成書寫</button>
+          </div>
+        </div>
+      </section>
     </section>
     <p class="footer">祝你新年快樂・萬事如意</p>
   </main>
@@ -378,6 +596,15 @@
       const timeDisplay = document.querySelector("#time");
       const scoreDisplay = document.querySelector("#score");
       const hint = document.querySelector("#hint");
+      const levelButtons = document.querySelectorAll(".level-button");
+      const levelPanels = document.querySelectorAll(".level-panel");
+      const verbCards = document.querySelectorAll("#verbCards .word-card");
+      const nounCards = document.querySelectorAll("#nounCards .word-card");
+      const phraseResult = document.querySelector("#phraseResult");
+      const speakButton = document.querySelector("#speakButton");
+      const writingCanvas = document.querySelector("#writingCanvas");
+      const clearWriting = document.querySelector("#clearWriting");
+      const checkWriting = document.querySelector("#checkWriting");
 
       let score = 0;
       let endTime = 0;
@@ -385,6 +612,34 @@
       let audioContext;
       let noiseBuffer;
       let playing = false;
+      let currentLevel = 1;
+      let verbChosen = false;
+      let nounChosen = false;
+      let drawing = false;
+      let strokeCount = 0;
+      let writingPoints = 0;
+      let writingAwarded = false;
+
+      function addScore(points) {
+        score += points;
+        scoreDisplay.textContent = String(score);
+      }
+
+      function showLevel(level) {
+        currentLevel = level;
+        levelButtons.forEach((button) => button.classList.toggle("active", button.dataset.level === String(level)));
+        levelPanels.forEach((panel) => panel.classList.toggle("active", panel.id === `level${level}`));
+        if (level !== 1 && playing) {
+          window.clearInterval(timerId);
+          playing = false;
+          drumButton.disabled = true;
+        }
+        if (level === 3) prepareWritingCanvas();
+      }
+
+      levelButtons.forEach((button) => {
+        button.addEventListener("click", () => showLevel(Number(button.dataset.level)));
+      });
 
       function prepareAudio() {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -474,8 +729,7 @@
         const y = (event.clientY - bounds.top) / bounds.height - 0.5;
         const distance = Math.sqrt(x * x + y * y) / 0.5;
         const points = distance < 0.28 ? 15 : 10;
-        score += points;
-        scoreDisplay.textContent = String(score);
+        addScore(points);
         playDrumSound();
 
         drumButton.classList.remove("hit");
@@ -488,6 +742,143 @@
         pop.textContent = `+${points}`;
         drumButton.append(pop);
         window.setTimeout(() => pop.remove(), 760);
+      });
+
+      verbCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          if (verbChosen) return;
+          if (card.dataset.word !== "打") {
+            card.classList.remove("wrong");
+            void card.offsetWidth;
+            card.classList.add("wrong");
+            hint.textContent = "動詞不對，再選一次！";
+            return;
+          }
+          verbChosen = true;
+          card.classList.add("correct");
+          hint.textContent = "動詞選對了！現在到紅色名詞框選「鼓」。";
+          nounCards.forEach((nounCard) => nounCard.disabled = false);
+        });
+      });
+
+      nounCards.forEach((card) => {
+        card.disabled = true;
+        card.addEventListener("click", () => {
+          if (!verbChosen) {
+            hint.textContent = "請先在綠色動詞框選出「打」。";
+            return;
+          }
+          if (nounChosen) return;
+          if (card.dataset.word !== "鼓") {
+            card.classList.remove("wrong");
+            void card.offsetWidth;
+            card.classList.add("wrong");
+            hint.textContent = "名詞不對，再選一次！";
+            return;
+          }
+          nounChosen = true;
+          card.classList.add("correct");
+          phraseResult.textContent = "打 鼓";
+          speakButton.hidden = false;
+          addScore(20);
+          hint.textContent = "太好啦！成功組成「打鼓」，可以用粵音讀出。";
+        });
+      });
+
+      speakButton.addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+          hint.textContent = "這部瀏覽器未支援粵音朗讀。";
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance("打鼓");
+        utterance.lang = "zh-HK";
+        utterance.rate = 0.82;
+        const voices = window.speechSynthesis.getVoices();
+        const cantoneseVoice = voices.find((voice) => /^zh-HK/i.test(voice.lang));
+        if (cantoneseVoice) utterance.voice = cantoneseVoice;
+        window.speechSynthesis.speak(utterance);
+      });
+
+      function prepareWritingCanvas() {
+        const context = writingCanvas.getContext("2d");
+        const scaleX = writingCanvas.width / writingCanvas.clientWidth;
+        const scaleY = writingCanvas.height / writingCanvas.clientHeight;
+        context.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+        context.clearRect(0, 0, writingCanvas.clientWidth, writingCanvas.clientHeight);
+        context.save();
+        context.setLineDash([8, 7]);
+        context.lineWidth = 4;
+        context.strokeStyle = "rgba(167, 45, 30, 0.20)";
+        context.font = "190px 'Noto Serif TC', 'Songti TC', serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.strokeText("扌", writingCanvas.clientWidth / 2, writingCanvas.clientHeight / 2);
+        context.restore();
+      }
+
+      function canvasPoint(event) {
+        const bounds = writingCanvas.getBoundingClientRect();
+        return {
+          x: (event.clientX - bounds.left) * (writingCanvas.width / bounds.width),
+          y: (event.clientY - bounds.top) * (writingCanvas.height / bounds.height)
+        };
+      }
+
+      writingCanvas.addEventListener("pointerdown", (event) => {
+        if (writingAwarded) return;
+        event.preventDefault();
+        drawing = true;
+        strokeCount += 1;
+        const point = canvasPoint(event);
+        const context = writingCanvas.getContext("2d");
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.beginPath();
+        context.moveTo(point.x, point.y);
+        writingCanvas.setPointerCapture(event.pointerId);
+      });
+
+      writingCanvas.addEventListener("pointermove", (event) => {
+        if (!drawing) return;
+        const point = canvasPoint(event);
+        const context = writingCanvas.getContext("2d");
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.lineWidth = 10;
+        context.lineCap = "round";
+        context.lineJoin = "round";
+        context.strokeStyle = "#742015";
+        context.lineTo(point.x, point.y);
+        context.stroke();
+        writingPoints += 1;
+      });
+
+      function stopDrawing(event) {
+        if (!drawing) return;
+        drawing = false;
+        if (event && writingCanvas.hasPointerCapture(event.pointerId)) {
+          writingCanvas.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      writingCanvas.addEventListener("pointerup", stopDrawing);
+      writingCanvas.addEventListener("pointercancel", stopDrawing);
+
+      clearWriting.addEventListener("click", () => {
+        prepareWritingCanvas();
+        strokeCount = 0;
+        writingPoints = 0;
+        writingAwarded = false;
+        hint.textContent = "請重新寫出「扌」。";
+      });
+
+      checkWriting.addEventListener("click", () => {
+        if (writingPoints < 70 || strokeCount < 3) {
+          hint.textContent = "再試一次：扌有橫、豎、提等筆畫，請寫得完整些。";
+          return;
+        }
+        writingAwarded = true;
+        addScore(30);
+        hint.textContent = "書寫完成！你寫出了「扌」，得到 30 分！";
       });
 
       startButton.addEventListener("click", startGame);
