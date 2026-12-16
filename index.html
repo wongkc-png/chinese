@@ -786,6 +786,21 @@
         scoreDisplay.textContent = String(score);
       }
 
+      function speakCantonese(text) {
+        if (!("speechSynthesis" in window)) {
+          hint.textContent = "這部瀏覽器未支援粵音朗讀。";
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "zh-HK";
+        utterance.rate = 0.82;
+        const voices = window.speechSynthesis.getVoices();
+        const cantoneseVoice = voices.find((voice) => /^zh-HK/i.test(voice.lang));
+        if (cantoneseVoice) utterance.voice = cantoneseVoice;
+        window.speechSynthesis.speak(utterance);
+      }
+
       function showLevel(level) {
         currentLevel = level;
         levelButtons.forEach((button) => button.classList.toggle("active", button.dataset.level === String(level)));
@@ -804,9 +819,11 @@
           } else if (verbChosen) {
             verbFrame.hidden = true;
             nounFrame.hidden = false;
+            speakCantonese("請選出名詞「鼓」。");
           } else {
             verbFrame.hidden = false;
             nounFrame.hidden = true;
+            speakCantonese("請選出動詞「打」。");
           }
         }
         if (level === 3) prepareWritingCanvas();
@@ -951,6 +968,7 @@
             void card.offsetWidth;
             card.classList.add("wrong");
             hint.textContent = "動詞不對，再選一次！";
+            speakCantonese("請選出動詞「打」。");
             return;
           }
           verbChosen = true;
@@ -959,6 +977,7 @@
           verbFrame.hidden = true;
           nounFrame.hidden = false;
           nounCards.forEach((nounCard) => nounCard.disabled = false);
+          speakCantonese("請選出名詞「鼓」。");
         });
       });
 
@@ -975,6 +994,7 @@
             void card.offsetWidth;
             card.classList.add("wrong");
             hint.textContent = "名詞不對，再選一次！";
+            speakCantonese("請選出名詞「鼓」。");
             return;
           }
           nounChosen = true;
@@ -1005,6 +1025,7 @@
           card.disabled = true;
         });
         hint.textContent = "重新開始：請先在綠色動詞框選出「打」。";
+        speakCantonese("請選出動詞「打」。");
       });
 
       speakButton.addEventListener("click", () => {
