@@ -429,6 +429,56 @@
       font-weight: 900;
     }
 
+    .phrase-completion {
+      margin: 12px 0;
+      padding: 18px;
+      border: 3px solid #e6b955;
+      border-radius: 22px;
+      background: #fff8d9;
+      text-align: center;
+    }
+
+    .phrase-pair {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .phrase-pair img {
+      width: min(38%, 170px);
+      height: 180px;
+      border: 2px solid #ead8b8;
+      border-radius: 16px;
+      background: #fff;
+      object-fit: contain;
+    }
+
+    .plus-mark {
+      color: #982e20;
+      font-size: 2rem;
+      font-weight: 900;
+    }
+
+    .complete-phrase {
+      margin: 10px 0 0;
+      color: #742015;
+      font-family: "Noto Serif TC", "Songti TC", serif;
+      font-size: clamp(2.2rem, 10vw, 3.5rem);
+      font-weight: 900;
+    }
+
+    .restart-button {
+      margin-top: 14px;
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: #367655;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
     .speak-button {
       margin-top: 14px;
       padding: 10px 18px;
@@ -442,6 +492,72 @@
 
     .writing-layout {
       text-align: center;
+    }
+
+    .radical-demo {
+      display: grid;
+      width: min(100%, 360px);
+      min-height: 240px;
+      margin: 8px auto 10px;
+      place-items: center;
+      border: 2px solid #ead8b8;
+      border-radius: 22px;
+      background: linear-gradient(90deg, transparent 49.5%, rgba(180, 137, 82, .14) 50%, transparent 50.5%), #fffdf6;
+      color: #742015;
+      font-family: "Noto Serif TC", "Songti TC", serif;
+      font-size: clamp(11rem, 34vw, 15rem);
+      line-height: 1;
+    }
+
+    .stroke-guide {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: min(100%, 420px);
+      margin: 0 auto 10px;
+    }
+
+    .stroke-step {
+      min-height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #dfc89d;
+      border-radius: 12px;
+      color: #742015;
+      background: #fffaf0;
+      font-size: .88rem;
+      font-weight: 900;
+    }
+
+    .accuracy-panel {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      width: min(100%, 420px);
+      margin: 0 auto 10px;
+      text-align: left;
+    }
+
+    .accuracy-value {
+      color: #982e20;
+      font-size: 2rem;
+      font-weight: 900;
+    }
+
+    .accuracy-bar {
+      height: 14px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #ead8b8;
+    }
+
+    .accuracy-fill {
+      width: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #bd4930, #e6b955, #4f9b72);
+      transition: width .5s ease;
     }
 
     .writing-word {
@@ -563,7 +679,7 @@
       </section>
 
       <section class="level-panel" id="level2">
-        <div class="phrase-builder">
+        <div class="phrase-builder" id="phraseBuilder">
           <div class="phrase-frame verb-frame" id="verbFrame">
             <span class="frame-label">動詞框・綠色</span>
             <div class="card-grid" id="verbCards">
@@ -587,14 +703,32 @@
             </div>
           </div>
         </div>
+        <div class="phrase-completion" id="phraseCompletion" hidden>
+          <div class="phrase-pair">
+            <img src="打圖卡.png" alt="打圖卡">
+            <span class="plus-mark">＋</span>
+            <img src="鼓圖卡.png" alt="鼓圖卡">
+          </div>
+          <p class="complete-phrase">打鼓</p>
+        </div>
         <div class="phrase-result" id="phraseResult" aria-live="polite"></div>
         <button class="speak-button" id="speakButton" type="button" hidden>用粵音讀出「打鼓」</button>
+        <button class="restart-button" id="restartPhrase" type="button" hidden>重新開始第二關</button>
       </section>
 
       <section class="level-panel" id="level3">
         <div class="writing-layout">
           <p class="subtitle">請在框內寫出「打」字的手字部：扌</p>
-          <div class="writing-word" aria-label="示範字 打">打</div>
+          <div class="radical-demo" aria-label="放大的手字部扌">扌</div>
+          <div class="stroke-guide" aria-label="筆順提示">
+            <span class="stroke-step">①橫：由左至右</span>
+            <span class="stroke-step">②豎：由上而下</span>
+            <span class="stroke-step">③提：向右上提</span>
+          </div>
+          <div class="accuracy-panel" aria-live="polite">
+            <span class="accuracy-value" id="accuracyValue">0%</span>
+            <div class="accuracy-bar"><div class="accuracy-fill" id="accuracyFill"></div></div>
+          </div>
           <canvas class="writing-canvas" id="writingCanvas" width="420" height="260" aria-label="手字部書寫區"></canvas>
           <div class="writing-actions">
             <button class="small-button" id="clearWriting" type="button">清除重寫</button>
@@ -620,11 +754,16 @@
       const nounCards = document.querySelectorAll("#nounCards .word-card");
       const verbFrame = document.querySelector("#verbFrame");
       const nounFrame = document.querySelector("#nounFrame");
+      const phraseBuilder = document.querySelector("#phraseBuilder");
       const phraseResult = document.querySelector("#phraseResult");
       const speakButton = document.querySelector("#speakButton");
+      const phraseCompletion = document.querySelector("#phraseCompletion");
+      const restartPhrase = document.querySelector("#restartPhrase");
       const writingCanvas = document.querySelector("#writingCanvas");
       const clearWriting = document.querySelector("#clearWriting");
       const checkWriting = document.querySelector("#checkWriting");
+      const accuracyValue = document.querySelector("#accuracyValue");
+      const accuracyFill = document.querySelector("#accuracyFill");
 
       let score = 0;
       let endTime = 0;
@@ -639,6 +778,8 @@
       let strokeCount = 0;
       let writingPoints = 0;
       let writingAwarded = false;
+      let currentStroke = null;
+      let strokeRecords = [];
 
       function addScore(points) {
         score += points;
@@ -656,8 +797,10 @@
         }
         if (level === 2) {
           if (nounChosen) {
-            verbFrame.hidden = true;
-            nounFrame.hidden = false;
+            phraseBuilder.hidden = true;
+            phraseCompletion.hidden = false;
+            speakButton.hidden = false;
+            restartPhrase.hidden = false;
           } else if (verbChosen) {
             verbFrame.hidden = true;
             nounFrame.hidden = false;
@@ -716,6 +859,30 @@
         snapGain.connect(audioContext.destination);
         snap.start(now);
         snap.stop(now + 0.19);
+      }
+
+      function playApplause() {
+        prepareAudio();
+        if (!audioContext) return;
+        const now = audioContext.currentTime;
+        for (let burst = 0; burst < 3; burst += 1) {
+          const start = now + burst * 0.16;
+          for (let i = 0; i < 7; i += 1) {
+            const noise = audioContext.createBufferSource();
+            const filter = audioContext.createBiquadFilter();
+            const gain = audioContext.createGain();
+            noise.buffer = noiseBuffer;
+            filter.type = "bandpass";
+            filter.frequency.value = 900 + Math.random() * 700;
+            gain.gain.setValueAtTime(0.11, start + i * 0.018);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + i * 0.018 + 0.09);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioContext.destination);
+            noise.start(start + i * 0.018);
+            noise.stop(start + i * 0.018 + 0.1);
+          }
+        }
       }
 
       function finishGame() {
@@ -813,10 +980,31 @@
           nounChosen = true;
           card.classList.add("correct");
           phraseResult.textContent = "打 鼓";
+          phraseBuilder.hidden = true;
+          phraseCompletion.hidden = false;
           speakButton.hidden = false;
+          restartPhrase.hidden = false;
           addScore(20);
           hint.textContent = "太好啦！成功組成「打鼓」，可以用粵音讀出。";
         });
+      });
+
+      restartPhrase.addEventListener("click", () => {
+        verbChosen = false;
+        nounChosen = false;
+        verbFrame.hidden = false;
+        nounFrame.hidden = true;
+        phraseBuilder.hidden = false;
+        phraseCompletion.hidden = true;
+        phraseResult.textContent = "";
+        speakButton.hidden = true;
+        restartPhrase.hidden = true;
+        verbCards.forEach((card) => card.classList.remove("correct", "wrong"));
+        nounCards.forEach((card) => {
+          card.classList.remove("correct", "wrong");
+          card.disabled = true;
+        });
+        hint.textContent = "重新開始：請先在綠色動詞框選出「打」。";
       });
 
       speakButton.addEventListener("click", () => {
@@ -865,6 +1053,8 @@
         drawing = true;
         strokeCount += 1;
         const point = canvasPoint(event);
+        currentStroke = [point];
+        strokeRecords.push(currentStroke);
         const context = writingCanvas.getContext("2d");
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.beginPath();
@@ -875,6 +1065,7 @@
       writingCanvas.addEventListener("pointermove", (event) => {
         if (!drawing) return;
         const point = canvasPoint(event);
+        if (currentStroke) currentStroke.push(point);
         const context = writingCanvas.getContext("2d");
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.lineWidth = 10;
@@ -889,6 +1080,7 @@
       function stopDrawing(event) {
         if (!drawing) return;
         drawing = false;
+        currentStroke = null;
         if (event && writingCanvas.hasPointerCapture(event.pointerId)) {
           writingCanvas.releasePointerCapture(event.pointerId);
         }
@@ -902,17 +1094,83 @@
         strokeCount = 0;
         writingPoints = 0;
         writingAwarded = false;
+        currentStroke = null;
+        strokeRecords = [];
+        accuracyValue.textContent = "0%";
+        accuracyFill.style.width = "0";
         hint.textContent = "請重新寫出「扌」。";
       });
 
-      checkWriting.addEventListener("click", () => {
-        if (writingPoints < 70 || strokeCount < 3) {
-          hint.textContent = "再試一次：扌有橫、豎、提等筆畫，請寫得完整些。";
-          return;
+      function calculateWritingAccuracy() {
+        if (writingPoints === 0) return 0;
+        let accuracy = 0;
+
+        if (strokeCount === 3) {
+          accuracy += 30;
+        } else if (strokeCount === 2) {
+          accuracy += 18;
+        } else if (strokeCount === 1) {
+          accuracy += 8;
         }
+
+        strokeRecords.slice(0, 3).forEach((stroke, index) => {
+          if (stroke.length < 2) return;
+          const first = stroke[0];
+          const last = stroke[stroke.length - 1];
+          const dx = last.x - first.x;
+          const dy = last.y - first.y;
+          if (index === 0 && dx > 0 && Math.abs(dx) >= Math.abs(dy) * 0.8) accuracy += 10;
+          if (index === 1 && dy > 0 && Math.abs(dy) >= Math.abs(dx) * 0.8) accuracy += 10;
+          if (index === 2 && dx > 0 && dy < 0) accuracy += 10;
+        });
+
+        if (writingPoints >= 300) accuracy += 20;
+        else if (writingPoints >= 180) accuracy += 16;
+        else if (writingPoints >= 70) accuracy += 10;
+
+        const allPoints = strokeRecords.flat();
+        if (allPoints.length) {
+          const xs = allPoints.map((point) => point.x);
+          const ys = allPoints.map((point) => point.y);
+          const width = Math.max(...xs) - Math.min(...xs);
+          const height = Math.max(...ys) - Math.min(...ys);
+          if (width >= 100 && height >= 100) accuracy += 20;
+          else if (width >= 60 && height >= 60) accuracy += 12;
+        }
+
+        return Math.min(100, accuracy);
+      }
+
+      function speakPraise(accuracy) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        let text = "唔緊要，再試一次，你會寫得更好！";
+        if (accuracy >= 85) text = "你寫得好好，筆順好準確，真係好棒！";
+        else if (accuracy >= 60) text = "做得好，再加油，你越寫越正確！";
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "zh-HK";
+        utterance.rate = 0.82;
+        const voices = window.speechSynthesis.getVoices();
+        const cantoneseVoice = voices.find((voice) => /^zh-HK/i.test(voice.lang));
+        if (cantoneseVoice) utterance.voice = cantoneseVoice;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      checkWriting.addEventListener("click", () => {
+        const accuracy = calculateWritingAccuracy();
+        accuracyValue.textContent = `${accuracy}%`;
+        accuracyFill.style.width = `${accuracy}%`;
         writingAwarded = true;
         addScore(30);
-        hint.textContent = "書寫完成！你寫出了「扌」，得到 30 分！";
+        playApplause();
+        speakPraise(accuracy);
+        if (accuracy >= 85) {
+          hint.textContent = `書寫完成！正確程度 ${accuracy}%，你寫出了標準的「扌」，得到 30 分！`;
+        } else if (accuracy >= 60) {
+          hint.textContent = `書寫完成！正確程度 ${accuracy}%，做得不錯，再留意筆順！得到 30 分！`;
+        } else {
+          hint.textContent = `書寫完成！正確程度 ${accuracy}%，請依筆順：橫、豎、提，再試一次！得到 30 分！`;
+        }
       });
 
       startButton.addEventListener("click", startGame);
