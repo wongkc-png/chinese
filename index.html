@@ -334,11 +334,11 @@
 
     .level-panel { display: none; }
     .level-panel.active { display: block; }
+    [hidden] { display: none !important; }
 
     .phrase-builder {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      grid-template-columns: minmax(0, 1fr);
       min-height: 210px;
       align-items: stretch;
     }
@@ -347,7 +347,9 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      width: min(100%, 560px);
       min-height: 210px;
+      margin: 0 auto;
       padding: 14px;
       border: 3px solid;
       border-radius: 22px;
@@ -391,6 +393,14 @@
       font-family: "Noto Serif TC", "Songti TC", serif;
       font-size: clamp(1.8rem, 8vw, 2.5rem);
       font-weight: 900;
+    }
+
+    .word-card img {
+      display: block;
+      width: 100%;
+      height: 150px;
+      border-radius: 10px;
+      object-fit: contain;
     }
 
     .word-card.correct {
@@ -554,18 +564,26 @@
 
       <section class="level-panel" id="level2">
         <div class="phrase-builder">
-          <div class="phrase-frame verb-frame">
+          <div class="phrase-frame verb-frame" id="verbFrame">
             <span class="frame-label">動詞框・綠色</span>
             <div class="card-grid" id="verbCards">
-              <button class="word-card" type="button" data-word="貼">貼</button>
-              <button class="word-card" type="button" data-word="打">打</button>
+              <button class="word-card" type="button" data-word="貼" aria-label="貼圖卡">
+                <img src="貼圖卡.png" alt="貼">
+              </button>
+              <button class="word-card" type="button" data-word="打" aria-label="打圖卡">
+                <img src="打圖卡.png" alt="打">
+              </button>
             </div>
           </div>
-          <div class="phrase-frame noun-frame">
+          <div class="phrase-frame noun-frame" id="nounFrame" hidden>
             <span class="frame-label">名詞框・紅色</span>
             <div class="card-grid" id="nounCards">
-              <button class="word-card" type="button" data-word="揮動">揮動</button>
-              <button class="word-card" type="button" data-word="鼓">鼓</button>
+              <button class="word-card" type="button" data-word="揮春" aria-label="揮春圖卡">
+                <img src="揮春圖卡.png" alt="揮春">
+              </button>
+              <button class="word-card" type="button" data-word="鼓" aria-label="鼓圖卡">
+                <img src="鼓圖卡.png" alt="鼓">
+              </button>
             </div>
           </div>
         </div>
@@ -600,6 +618,8 @@
       const levelPanels = document.querySelectorAll(".level-panel");
       const verbCards = document.querySelectorAll("#verbCards .word-card");
       const nounCards = document.querySelectorAll("#nounCards .word-card");
+      const verbFrame = document.querySelector("#verbFrame");
+      const nounFrame = document.querySelector("#nounFrame");
       const phraseResult = document.querySelector("#phraseResult");
       const speakButton = document.querySelector("#speakButton");
       const writingCanvas = document.querySelector("#writingCanvas");
@@ -633,6 +653,18 @@
           window.clearInterval(timerId);
           playing = false;
           drumButton.disabled = true;
+        }
+        if (level === 2) {
+          if (nounChosen) {
+            verbFrame.hidden = true;
+            nounFrame.hidden = false;
+          } else if (verbChosen) {
+            verbFrame.hidden = true;
+            nounFrame.hidden = false;
+          } else {
+            verbFrame.hidden = false;
+            nounFrame.hidden = true;
+          }
         }
         if (level === 3) prepareWritingCanvas();
       }
@@ -757,6 +789,8 @@
           verbChosen = true;
           card.classList.add("correct");
           hint.textContent = "動詞選對了！現在到紅色名詞框選「鼓」。";
+          verbFrame.hidden = true;
+          nounFrame.hidden = false;
           nounCards.forEach((nounCard) => nounCard.disabled = false);
         });
       });
